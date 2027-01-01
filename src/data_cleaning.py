@@ -51,6 +51,8 @@ class HRDataCleaner:
         Identifies and removes redundant entries while keeping the first occurrence.
         """
         initial_count = len(self.df)
+        # Full-width characters and stray spaces make one person look like two
+        self.df['employee_id'] = self.df['employee_id'].astype('string').str.normalize('NFKC').str.strip()
         self.df.drop_duplicates(subset=['employee_id'], keep='first', inplace=True)
         dropped_count = initial_count - len(self.df)
         if dropped_count > 0:
@@ -76,7 +78,7 @@ class HRDataCleaner:
         date_cols = ['hire_date', 'termination_date']
         for col in date_cols:
             if col in self.df.columns:
-                self.df[col] = pd.to_datetime(self.df[col], errors='coerce')
+                self.df[col] = pd.to_datetime(self.df[col], errors='coerce', format='mixed')
                 logger.debug(f"Normalized temporal column: {col}")
 
     def calculate_derived_fields(self) -> None:
